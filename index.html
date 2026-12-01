@@ -3,7 +3,7 @@
 
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet" type="text/css">
@@ -14,105 +14,269 @@
 <section>
     <h1>入職報到</h1>
 
-    <!-- 上傳按鈕 -->
     <div class="toolbar">
-    <input type="text" id="titleInput" maxlength="30" placeholder="輸入照片名稱（可留空）">
-    <label class="upload-btn">
-        ＋ 上傳照片
-        <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    </label>
-</div>
+        <button class="add-btn" id="openForm" type="button">＋ 新增名片</button>
+    </div>
 
-    <!-- 照片牆：原本的卡片 + 上傳的卡片都放這裡 -->
-    <div class="gallery" id="gallery">
-    <article><a href="images/ff12.jpg" target="_blank"><img src="images/ff12.jpg" alt="範例圖片"><p>小明</p></a></article>
-</div>
+    <!-- 名片牆：由 JS 依「最短欄」排列，新的永遠在最前面 -->
+    <div class="gallery" id="gallery"></div>
 </section>
+
+<!-- 名片表單 -->
+<dialog id="formDlg">
+    <div class="dlg">
+        <h2>製作你的名片</h2>
+
+        <div class="field">
+            <span>照片</span>
+            <div class="pick">
+                <div class="thumb" id="thumb">尚未選擇</div>
+                <button class="btn" type="button" id="pickBtn">選擇照片</button>
+            </div>
+            <!-- 只列出指定的圖片格式、單選，不用 image/*、不用 multiple -->
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </div>
+
+        <label class="field">姓名
+            <input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="例如：王小明">
+        </label>
+
+        <label class="field">聯絡方式
+            <textarea id="contactInput" maxlength="120" placeholder="電話、Email、LINE ID…（可換行）"></textarea>
+        </label>
+
+        <p class="err" id="err" role="alert"></p>
+
+        <div class="row">
+            <button class="btn" type="button" id="cancelForm">取消</button>
+            <button class="btn primary" type="button" id="nextBtn">下一步</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- 上傳確認 -->
+<dialog id="confirmDlg">
+    <div class="dlg">
+        <h2>確定要上傳嗎？</h2>
+        <div class="confirm-prev">
+            <img id="cPrev" alt="">
+            <b id="cName"></b>
+        </div>
+        <p>上傳後，這張名片會出現在最上方。</p>
+        <div class="row">
+            <button class="btn" type="button" id="cBack">返回修改</button>
+            <button class="btn primary" type="button" id="cOk">確定上傳</button>
+        </div>
+    </div>
+</dialog>
 
 <script>
 const gallery = document.getElementById('gallery');
 const fileInput = document.getElementById('fileInput');
-const titleInput = document.getElementById('titleInput');
-const uploadLabel = document.querySelector('.upload-btn');
+const nameInput = document.getElementById('nameInput');
+const contactInput = document.getElementById('contactInput');
+const thumb = document.getElementById('thumb');
+const errBox = document.getElementById('err');
+const formDlg = document.getElementById('formDlg');
+const confirmDlg = document.getElementById('confirmDlg');
+const cOk = document.getElementById('cOk');
 
-/* 檔名 "1730000000000-夕陽.jpg" → 說明文字 "夕陽" */
-function captionFrom(pathname) {
-    return pathname
-        .replace(/^memories\//, '')
-        .replace(/^\d+-/, '')
-        .replace(/\.[^.]+$/, '');
-}
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_FILE = 15 * 1024 * 1024;
 
-function addCard({ url, name }) {
+/* 原本的範例卡片，永遠排在最後 */
+const SEED = { name: '小明', contact: '', url: 'images/ff12.jpg', w: 4, h: 3 };
+
+let cards = [];            // 由新到舊
+let pickedFile = null;
+let previewURL = null;
+let colCount = 0;
+
+/* ---------- 版面：Pinterest 式瀑布流 ---------- */
+const clampRatio = r => Math.min(Math.max(r, 0.6), 1.6);
+const columnsFor = w => (w < 520 ? 2 : w < 900 ? 3 : w < 1300 ? 4 : 5);
+
+function buildCard(c, isNew) {
     const card = document.createElement('article');
+    if (isNew) card.classList.add('is-new');
 
     const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';        // 開新分頁
+    link.href = c.url;
+    link.target = '_blank';
     link.rel = 'noopener';
 
     const img = document.createElement('img');
-    img.src = url;
-    img.alt = captionFrom(name);
+    img.src = c.url;
+    img.alt = c.name + ' 的照片';
     img.loading = 'lazy';
+    img.decoding = 'async';
+    if (c.w && c.h) {
+        img.style.aspectRatio = clampRatio(c.w / c.h);
+    } else {                         // 舊照片沒有尺寸：先給預設比例，載入後修正
+        img.style.aspectRatio = '4 / 5';
+        img.addEventListener('load', () => {
+            img.style.aspectRatio = clampRatio(img.naturalWidth / img.naturalHeight);
+        });
+    }
+    link.append(img);
 
-    const p = document.createElement('p');
-    p.textContent = captionFrom(name);
-
-    link.append(img, p);
-    card.append(link);
-    gallery.append(card);
-}
-
-/* 上傳前先縮圖：長邊最多 1600px，避開 Vercel 4.5MB 的請求上限 */
-async function shrink(file, maxSide = 1600) {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
-}
-
-fileInput.addEventListener('change', async (e) => {
-    const files = [...e.target.files].filter(f => f.type.startsWith('image/'));
-    if (!files.length) return;
-
-    const typed = titleInput.value.trim();   // 在迴圈外讀一次
-    uploadLabel.classList.add('busy');
-
-    for (const file of files) {
-        try {
-            const blob = await shrink(file);
-            const base = typed || file.name.replace(/\.[^.]+$/, '');
-            const name = base + '.jpg';
-
-            const res = await fetch('/api/upload?filename=' + encodeURIComponent(name), {
-                method: 'POST',
-                headers: { 'Content-Type': 'image/jpeg' },
-                body: blob,
-            });
-            if (!res.ok) throw new Error((await res.json()).error || res.status);
-            addCard(await res.json());
-        } catch (err) {
-            alert('上傳失敗：' + file.name + '\n' + err.message);
-        }
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    const name = document.createElement('h2');
+    name.className = 'card-name';
+    name.textContent = c.name;            // 一律用 textContent，避免被塞入 HTML
+    body.append(name);
+    if (c.contact) {
+        const p = document.createElement('p');
+        p.className = 'card-contact';
+        p.textContent = c.contact;
+        body.append(p);
     }
 
-    uploadLabel.classList.remove('busy');
-    titleInput.value = '';
-    e.target.value = '';
+    card.append(link, body);
+    return card;
+}
+
+/* 由新到舊，每張放進「目前最短的一欄」→ 最新的一定在最上方 */
+function render(highlightFirst = false) {
+    colCount = columnsFor(window.innerWidth);
+    gallery.textContent = '';
+    const cols = [];
+    for (let i = 0; i < colCount; i++) {
+        const col = document.createElement('div');
+        col.className = 'col';
+        gallery.append(col);
+        cols.push(col);
+    }
+    [...cards, SEED].forEach((c, i) => {
+        const target = cols.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a));
+        target.append(buildCard(c, highlightFirst && i === 0));
+    });
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        if (columnsFor(window.innerWidth) !== colCount) render();
+    }, 150);
 });
 
-/* 載入所有人上傳過的照片 */
+/* ---------- 表單 ---------- */
+function showErr(msg) { errBox.textContent = msg; }
+
+function resetForm() {
+    pickedFile = null;
+    fileInput.value = '';
+    nameInput.value = '';
+    contactInput.value = '';
+    errBox.textContent = '';
+    if (previewURL) { URL.revokeObjectURL(previewURL); previewURL = null; }
+    thumb.style.backgroundImage = '';
+    thumb.className = 'thumb';
+    thumb.textContent = '尚未選擇';
+}
+
+document.getElementById('openForm').addEventListener('click', () => formDlg.showModal());
+document.getElementById('cancelForm').addEventListener('click', () => { resetForm(); formDlg.close(); });
+document.getElementById('pickBtn').addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', () => {
+    const f = fileInput.files && fileInput.files[0];
+    errBox.textContent = '';
+    if (!f) return;
+
+    // 嚴格檢查格式與大小，不符合就擋下並清掉選取
+    if (!ALLOWED.includes(f.type)) {
+        fileInput.value = ''; pickedFile = null;
+        return showErr('只能選擇圖片（JPG、PNG、WebP、GIF）。');
+    }
+    if (f.size > MAX_FILE) {
+        fileInput.value = ''; pickedFile = null;
+        return showErr('照片太大了，請選 15 MB 以內的圖片。');
+    }
+    pickedFile = f;
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = URL.createObjectURL(f);
+    thumb.style.backgroundImage = `url("${previewURL}")`;
+    thumb.className = 'thumb has';
+    thumb.textContent = '';
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    const contact = contactInput.value.trim();
+    if (!pickedFile) return showErr('請先選擇一張照片。');
+    if (!name) { showErr('請填寫姓名。'); return nameInput.focus(); }
+    if (!contact) { showErr('請填寫聯絡方式。'); return contactInput.focus(); }
+
+    document.getElementById('cPrev').src = previewURL;
+    document.getElementById('cName').textContent = name;
+    formDlg.close();
+    confirmDlg.showModal();                 // 上傳前的確認
+});
+
+document.getElementById('cBack').addEventListener('click', () => {
+    confirmDlg.close();
+    formDlg.showModal();
+});
+
+/* 縮圖並轉 JPEG：同時確認檔案真的是能解碼的圖片，也避開 Vercel 4.5MB 上限 */
+async function shrink(file, maxSide = 1400) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return { image: canvas.toDataURL('image/jpeg', 0.85), w, h };
+}
+
+cOk.addEventListener('click', async () => {
+    cOk.disabled = true;
+    cOk.textContent = '上傳中…';
+    try {
+        const { image, w, h } = await shrink(pickedFile);
+        const res = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: nameInput.value.trim(),
+                contact: contactInput.value.trim(),
+                image, w, h,
+            }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || res.status);
+
+        cards.unshift(data);                 // 新上傳的放最前面
+        confirmDlg.close();
+        resetForm();
+        render(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+        confirmDlg.close();
+        formDlg.showModal();
+        showErr('上傳失敗：' + (err.message || '請換一張照片再試'));
+    } finally {
+        cOk.disabled = false;
+        cOk.textContent = '確定上傳';
+    }
+});
+
+/* 載入所有人上傳過的名片（伺服器已由新到舊排序） */
 (async () => {
     try {
         const res = await fetch('/api/photos');
-        (await res.json()).forEach(addCard);
+        cards = await res.json();
     } catch (err) {
-        console.error('載入照片牆失敗', err);
+        console.error('載入名片牆失敗', err);
     }
+    render();
 })();
 </script>
 </body>
