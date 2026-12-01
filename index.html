@@ -634,63 +634,89 @@
        確認上傳
     ------------------------------ */
 
-    $("cOk").addEventListener("click", async () => {
-      if (!croppedDataURL) {
-        $("uploadError").textContent = "請先完成照片調整。";
-        return;
-      }
+    
+$("cOk").addEventListener("click", async () => {
+  if (!croppedDataURL) {
+    $("uploadError").textContent = "請先完成照片調整。";
+    return;
+  }
 
-      const button = $("cOk");
-      button.disabled = true;
-      button.textContent = "上傳中……";
+  const button = $("cOk");
+  button.disabled = true;
+  button.textContent = "上傳中……";
+  $("uploadError").textContent = "";
 
-      $("uploadError").textContent = "";
+  try {
+    // 確認裁切結果是 JPEG
+    if (!croppedDataURL.startsWith("data:image/jpeg;base64,")) {
+      throw new Error("照片格式轉換失敗，請重新調整照片。");
+    }
 
-      try {
-        if (!croppedDataURL.startsWith("data:image/jpeg;base64,")) {
-  throw new Error("照片格式轉換失敗，請重新調整照片。");
-}
+    // 取出純 Base64，與後端圖片解碼方式一致
+    const image = croppedDataURL.split(",")[1];
 
-const image = croppedDataURL.split(",")[1];
+    if (!image) {
+      throw new Error("照片資料是空的，請重新選擇照片。");
+    }
 
-        const response = await fetch("/api/upload", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-          name: $("nameInput").value.trim(),
-          contact: $("contactInput").value.trim(),
-          image: croppedDataURL,
-          w: 800,
-          h: outputHeight
-        })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "上傳失敗，請稍後再試。");
-        }
-
-        cards.unshift(data);
-        renderGallery();
-
-        confirmDlg.close();
-        formDlg.close();
-
-        resetForm();
-
-        alert("名片已成功上傳！");
-
-      } catch (error) {
-        $("uploadError").textContent =
-          error.message || "上傳失敗，請稍後再試。";
-      } finally {
-        button.disabled = false;
-        button.textContent = "確認上傳";
-      }
+    // 使用已經計算好的裁切尺寸
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: $("nameInput").value.trim(),
+        contact: $("contactInput").value.trim(),
+        image: image,
+        w: croppedWidth,
+        h: croppedHeight
+      })
     });
+
+    // 先讀取文字，再嘗試解析 JSON
+    const raw = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error(
+        `伺服器回應格式錯誤（HTTP ${response.status}）：${raw.slice(0, 300)}`
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "上傳失敗，請稍後再試。");
+    }
+
+    if (!data.url) {
+      throw new Error("上傳回應缺少照片網址，請檢查後端 API。");
+    }
+
+    cards.unshift(data);
+    renderGallery();
+
+    confirmDlg.close();
+    formDlg.close();
+
+    resetForm();
+
+    alert("名片已成功上傳！");
+
+  } catch (error) {
+    console.error("名片上傳錯誤：", error);
+
+    $("uploadError").textContent =
+      error.message || "上傳失敗，請稍後再試。";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "確認上傳";
+  }
+});
+
 
 
     /* ------------------------------

@@ -1,21 +1,29 @@
+
 const { name, contact, image, w, h } = req.body;
 
-if (
-  typeof image !== "string" ||
-  !image.startsWith("data:image/jpeg;base64,")
-) {
+// 確認圖片資料存在
+if (typeof image !== "string" || !image) {
   return res.status(400).json({
-    error: "只能上傳有效的 JPEG 圖片"
+    error: "沒有收到照片資料"
   });
 }
 
-const base64 = image.replace(
-  /^data:image\/jpeg;base64,/,
-  ""
-);
+// 前端目前傳送純 Base64
+const base64 = image.startsWith("data:image/jpeg;base64,")
+  ? image.replace(/^data:image\/jpeg;base64,/, "")
+  : image;
 
+// 檢查 Base64 格式
+if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+  return res.status(400).json({
+    error: "圖片 Base64 格式錯誤"
+  });
+}
+
+// 解碼圖片
 const buffer = Buffer.from(base64, "base64");
 
+// 確認確實為 JPEG
 if (
   buffer.length < 3 ||
   buffer[0] !== 0xFF ||
