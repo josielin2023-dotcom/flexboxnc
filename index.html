@@ -1,685 +1,801 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#168B45">
-<meta name="description" content="權威不動產房仲名片交流牆">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="css/style.css" rel="stylesheet">
-<title>權威不動產｜房仲名片交流牆</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8f2028">
+  <title>權威不動產｜名片交流牆</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-<section class="page">
+  <main class="page">
 
-    <header class="hero" id="hero">
-        <div class="brand-mark">
-            <span class="brand-symbol">權</span>
-            <span>權威不動產</span>
-        </div>
+    <header class="hero">
+      <div class="hero-brand">權威不動產</div>
+      <p class="hero-en">AUTHORITATIVE REAL ESTATE</p>
+      <div class="hero-line"></div>
+      <p class="hero-small">PROPERTY AGENT NETWORK</p>
+      <h1>入職報到</h1>
+      <p class="hero-description">每一張名片，都是一個專業的開始。</p>
 
-        <h1>入職報到</h1>
-        <p class="hero-subtitle">權威不動產・房仲名片交流牆</p>
-
-        <div class="toolbar">
-            <button class="add-btn" id="openForm" type="button">
-                ＋ 製作我的名片
-            </button>
-        </div>
+      <button class="primary-btn" id="openForm" type="button">
+        ＋ 建立我的名片
+      </button>
     </header>
 
-    <div class="gallery-heading">
+    <section class="gallery-section">
+      <div class="section-heading">
         <div>
-            <strong>PROPERTY AGENTS</strong>
-            <span class="gallery-caption">權威不動產人才名片資料庫</span>
+          <p class="section-en">OUR AGENTS</p>
+          <h2>房仲名片交流牆</h2>
         </div>
-        <span id="cardCount">名片載入中…</span>
-    </div>
+        <div class="card-count">
+          <span id="cardCount">0</span>
+          <small>張名片</small>
+        </div>
+      </div>
 
-    <div class="gallery" id="gallery"></div>
-    <p class="loading-message" id="loadingMessage">正在載入名片……</p>
+      <div id="gallery" class="gallery">
+        <div class="loading-message">名片資料載入中……</div>
+      </div>
+    </section>
 
-</section>
+    <footer class="footer">
+      <strong>權威不動產</strong>
+      <span>PROPERTY AGENT NETWORK</span>
+    </footer>
+  </main>
 
-<!-- 名片製作表單 -->
-<dialog id="formDlg">
-    <div class="dlg">
 
-        <div class="dlg-heading">
+  <!-- 建立名片 -->
+  <dialog id="formDlg" class="dialog">
+    <div class="dialog-inner">
+      <button class="close-btn" id="closeForm" type="button">×</button>
+
+      <p class="dialog-en">CREATE YOUR BUSINESS CARD</p>
+      <h2>建立房仲名片</h2>
+      <p class="dialog-description">填寫資料並上傳個人照片，打造專屬名片。</p>
+
+      <form id="cardForm">
+        <div class="form-group">
+          <label>個人照片</label>
+
+          <button class="photo-picker" id="pickBtn" type="button">
+            <span class="picker-icon">＋</span>
+            <span>選擇照片</span>
+            <small>支援 JPG、PNG、WEBP</small>
+          </button>
+
+          <input
+            id="fileInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          >
+
+          <div class="photo-selected" id="photoSelected" hidden>
+            <img id="thumb" alt="照片預覽">
             <div>
-                <span class="eyebrow">QUAN WEI REAL ESTATE</span>
-                <h2>製作你的專屬名片</h2>
+              <strong>已選擇照片</strong>
+              <button id="changePhoto" class="text-btn" type="button">
+                更換照片
+              </button>
             </div>
-            <button class="close-btn" id="closeForm" type="button" aria-label="關閉">×</button>
+          </div>
         </div>
 
-        <p class="form-intro">
-            歡迎加入權威不動產！上傳個人照片，填寫姓名與聯絡方式，建立你的專屬房仲名片。
-        </p>
-
-        <div class="field">
-            <label>個人照片 <i>*</i></label>
-
-            <div class="photo-picker">
-                <div class="thumb" id="thumb">
-                    <span>PHOTO</span>
-                    <small>尚未選擇照片</small>
-                </div>
-
-                <div class="photo-actions">
-                    <button class="btn secondary" type="button" id="pickBtn">
-                        選擇照片
-                    </button>
-                    <small>JPG、PNG、WebP、GIF<br>原始照片上限 15 MB</small>
-                </div>
-            </div>
-
-            <input
-                type="file"
-                id="fileInput"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                hidden
-            >
+        <div class="form-group">
+          <label for="nameInput">姓名</label>
+          <input
+            id="nameInput"
+            type="text"
+            maxlength="30"
+            placeholder="請輸入姓名"
+            required
+          >
         </div>
 
-        <label class="field">
-            <span>姓名 <i>*</i></span>
-            <input
-                type="text"
-                id="nameInput"
-                maxlength="20"
-                autocomplete="name"
-                placeholder="請輸入你的姓名"
-            >
-        </label>
-
-        <label class="field">
-            <span>聯絡方式 <i>*</i></span>
-            <textarea
-                id="contactInput"
-                maxlength="120"
-                placeholder="電話、Email、LINE ID……"
-            ></textarea>
-        </label>
-
-        <div class="live-preview">
-            <div class="preview-label">名片版型預覽</div>
-
-            <div class="business-card preview-card">
-                <div class="card-photo" id="livePhoto">
-                    <span>YOUR PHOTO</span>
-                </div>
-
-                <div class="card-info">
-                    <div class="card-top">
-                        <span class="card-brand">權威不動產</span>
-                        <span class="card-agent">PROPERTY AGENT</span>
-                    </div>
-
-                    <div class="card-middle">
-                        <strong class="card-name" id="liveName">你的姓名</strong>
-                        <span class="card-contact" id="liveContact">
-                            聯絡方式將顯示於此
-                        </span>
-                    </div>
-
-                    <div class="card-footer">
-                        <span>專業服務・值得信賴</span>
-                        <span class="card-footer-mark">權威</span>
-                    </div>
-                </div>
-            </div>
+        <div class="form-group">
+          <label for="contactInput">聯絡方式</label>
+          <input
+            id="contactInput"
+            type="text"
+            maxlength="80"
+            placeholder="例如：電話、LINE 或電子郵件"
+            required
+          >
         </div>
 
-        <p class="privacy-note">
-            提醒：名片上傳後會公開顯示，請勿填寫不希望公開的個人資料。
-        </p>
+        <p class="form-error" id="formError"></p>
 
-        <p class="err" id="err" role="alert"></p>
-
-        <div class="form-actions">
-            <button class="btn secondary" type="button" id="cancelForm">取消</button>
-            <button class="btn primary" type="button" id="nextBtn">
-                預覽並確認上傳 →
-            </button>
-        </div>
-
+        <button class="primary-btn full-btn" id="nextBtn" type="submit">
+          下一步：調整照片
+        </button>
+      </form>
     </div>
-</dialog>
+  </dialog>
 
-<!-- 上傳確認視窗 -->
-<dialog id="confirmDlg">
-    <div class="dlg confirm-dlg">
 
-        <span class="eyebrow">FINAL CONFIRMATION</span>
-        <h2>確定要上傳這張名片嗎？</h2>
+  <!-- 照片裁切調整 -->
+  <dialog id="cropDlg" class="dialog">
+    <div class="dialog-inner crop-dialog-inner">
+      <button class="close-btn" id="closeCrop" type="button">×</button>
 
-        <p>
-            請再次確認照片、姓名及聯絡方式。確認上傳後，名片將公開顯示於權威不動產名片交流牆。
+      <p class="dialog-en">PHOTO ADJUSTMENT</p>
+      <h2>調整你的照片</h2>
+      <p class="dialog-description">
+        拖曳照片移動位置，使用下方滑桿調整大小。
+      </p>
+
+      <div class="crop-preview-layout">
+        <div class="crop-stage" id="cropStage">
+          <img id="cropImage" alt="正在調整的照片">
+          <div class="crop-guide">
+            <span>名片照片範圍</span>
+          </div>
+        </div>
+
+        <p class="crop-hint">
+          <span>↔</span> 可拖曳照片調整臉部位置
         </p>
 
-        <div class="business-card confirm-card">
-            <div class="card-photo">
-                <img id="cPrev" alt="名片照片">
-            </div>
-
-            <div class="card-info">
-                <div class="card-top">
-                    <span class="card-brand">權威不動產</span>
-                    <span class="card-agent">PROPERTY AGENT</span>
-                </div>
-
-                <div class="card-middle">
-                    <strong class="card-name" id="cName"></strong>
-                    <span class="card-contact" id="cContact"></span>
-                </div>
-
-                <div class="card-footer">
-                    <span>專業服務・值得信賴</span>
-                    <span class="card-footer-mark">權威</span>
-                </div>
-            </div>
+        <div class="zoom-control">
+          <div class="zoom-label">
+            <label for="zoomSlider">照片大小</label>
+            <span id="zoomValue">100%</span>
+          </div>
+          <input
+            id="zoomSlider"
+            type="range"
+            min="100"
+            max="300"
+            value="100"
+            step="1"
+          >
+          <div class="zoom-range">
+            <span>縮小</span>
+            <span>放大</span>
+          </div>
         </div>
 
-        <p class="err" id="confirmErr" role="alert"></p>
+        <button id="resetCrop" class="secondary-btn full-btn" type="button">
+          ↺ 重置照片位置
+        </button>
+      </div>
 
-        <div class="form-actions">
-            <button class="btn secondary" type="button" id="cBack">返回修改</button>
-            <button class="btn primary" type="button" id="cOk">確定上傳</button>
-        </div>
-
+      <div class="dialog-actions">
+        <button id="backToForm" class="secondary-btn" type="button">
+          返回修改
+        </button>
+        <button id="cropConfirm" class="primary-btn" type="button">
+          確認照片
+        </button>
+      </div>
     </div>
-</dialog>
+  </dialog>
 
-<script>
-const gallery = document.getElementById('gallery');
-const fileInput = document.getElementById('fileInput');
-const nameInput = document.getElementById('nameInput');
-const contactInput = document.getElementById('contactInput');
-const thumb = document.getElementById('thumb');
-const errBox = document.getElementById('err');
-const formDlg = document.getElementById('formDlg');
-const confirmDlg = document.getElementById('confirmDlg');
-const cOk = document.getElementById('cOk');
-const loadingMessage = document.getElementById('loadingMessage');
 
-const ALLOWED = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/gif'
-];
+  <!-- 上傳前確認 -->
+  <dialog id="confirmDlg" class="dialog">
+    <div class="dialog-inner">
+      <button class="close-btn" id="closeConfirm" type="button">×</button>
 
-const MAX_FILE = 15 * 1024 * 1024;
+      <p class="dialog-en">CONFIRM YOUR CARD</p>
+      <h2>確認名片資料</h2>
+      <p class="dialog-description">確認以下資訊正確後，即可公開展示名片。</p>
 
-const SEED = {
-    name: '小明',
-    contact: '歡迎加入權威不動產',
-    url: 'images/ff12.jpg',
-    time: '2000-01-01T00:00:00.000Z',
-    isSeed: true
-};
+      <div class="confirm-card">
+        <div class="confirm-photo">
+          <img id="cPrev" alt="名片照片">
+        </div>
 
-let cards = [];
-let pickedFile = null;
-let previewURL = null;
-let colCount = 0;
-let isUploading = false;
-let resizeTimer = null;
+        <div class="confirm-info">
+          <span class="confirm-brand">權威不動產</span>
+          <span class="confirm-job">PROPERTY AGENT</span>
+          <strong id="cName"></strong>
+          <span id="cContact"></span>
+          <span class="confirm-bottom">REAL ESTATE PROFESSIONAL</span>
+        </div>
+      </div>
 
-const columnsFor = width => {
-    if (width <= 600) return 2;
-    if (width <= 900) return 3;
-    if (width <= 1199) return 4;
-    return 5;
-};
+      <p class="confirm-notice">
+        上傳後，名片將顯示於公開交流牆。請確認照片及聯絡資訊適合公開。
+      </p>
 
-function setError(message) {
-    errBox.textContent = message || '';
-}
+      <div class="dialog-actions">
+        <button id="backToCrop" class="secondary-btn" type="button">
+          返回調整
+        </button>
+        <button id="cOk" class="primary-btn" type="button">
+          確認上傳
+        </button>
+      </div>
 
-function revokePreview() {
-    if (previewURL) {
-        URL.revokeObjectURL(previewURL);
-        previewURL = null;
-    }
-}
+      <p class="form-error" id="uploadError"></p>
+    </div>
+  </dialog>
 
-function resetPhoto() {
-    pickedFile = null;
-    fileInput.value = '';
-    revokePreview();
 
-    thumb.className = 'thumb';
-    thumb.replaceChildren();
+  <script>
+    const $ = (id) => document.getElementById(id);
 
-    const label = document.createElement('span');
-    label.textContent = 'PHOTO';
+    const gallery = $("gallery");
+    const formDlg = $("formDlg");
+    const cropDlg = $("cropDlg");
+    const confirmDlg = $("confirmDlg");
 
-    const small = document.createElement('small');
-    small.textContent = '尚未選擇照片';
+    const fileInput = $("fileInput");
+    const cropStage = $("cropStage");
+    const cropImage = $("cropImage");
+    const zoomSlider = $("zoomSlider");
 
-    thumb.append(label, small);
+    let cards = [];
 
-    const livePhoto = document.getElementById('livePhoto');
-    livePhoto.style.backgroundImage = '';
-    livePhoto.replaceChildren();
+    let sourceImage = null;
+    let sourceObjectURL = null;
+    let selectedFile = null;
+    let croppedDataURL = null;
+    let croppedWidth = 800;
+    let croppedHeight = 1379;
 
-    const placeholder = document.createElement('span');
-    placeholder.textContent = 'YOUR PHOTO';
-    livePhoto.append(placeholder);
-}
+    let zoom = 1;
+    let offsetX = 0;
+    let offsetY = 0;
 
-function resetForm() {
-    resetPhoto();
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragging = false;
 
-    nameInput.value = '';
-    contactInput.value = '';
+    let lastStageWidth = 0;
+    let lastStageHeight = 0;
 
-    setError('');
-    document.getElementById('confirmErr').textContent = '';
 
-    document.getElementById('liveName').textContent = '你的姓名';
-    document.getElementById('liveContact').textContent = '聯絡方式將顯示於此';
-}
+    /* ------------------------------
+       開啟與關閉表單
+    ------------------------------ */
 
-function updateLivePreview() {
-    document.getElementById('liveName').textContent =
-        nameInput.value.trim() || '你的姓名';
-
-    document.getElementById('liveContact').textContent =
-        contactInput.value.trim() || '聯絡方式將顯示於此';
-}
-
-nameInput.addEventListener('input', updateLivePreview);
-contactInput.addEventListener('input', updateLivePreview);
-
-/* ---------- 名片牆 ---------- */
-
-function buildCard(c, isNew = false) {
-    const card = document.createElement('article');
-    card.className = 'agent-card';
-
-    if (isNew) card.classList.add('is-new');
-
-    const visual = document.createElement('div');
-    visual.className = 'business-card';
-
-    const photo = document.createElement('div');
-    photo.className = 'card-photo';
-
-    const img = document.createElement('img');
-    img.src = c.url;
-    img.alt = (c.name || '房仲') + '的名片照片';
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.draggable = false;
-
-    img.onerror = () => {
-        img.remove();
-        photo.textContent = 'PHOTO';
-    };
-
-    photo.append(img);
-
-    const info = document.createElement('div');
-    info.className = 'card-info';
-
-    const top = document.createElement('div');
-    top.className = 'card-top';
-
-    const brand = document.createElement('span');
-    brand.className = 'card-brand';
-    brand.textContent = '權威不動產';
-
-    const role = document.createElement('span');
-    role.className = 'card-agent';
-    role.textContent = 'PROPERTY AGENT';
-
-    top.append(brand, role);
-
-    const middle = document.createElement('div');
-    middle.className = 'card-middle';
-
-    const name = document.createElement('strong');
-    name.className = 'card-name';
-    name.textContent = c.name || '未命名';
-
-    const contact = document.createElement('span');
-    contact.className = 'card-contact';
-    contact.textContent = c.contact || '';
-
-    middle.append(name, contact);
-
-    const footer = document.createElement('div');
-    footer.className = 'card-footer';
-
-    const slogan = document.createElement('span');
-    slogan.textContent = '專業服務・值得信賴';
-
-    const mark = document.createElement('span');
-    mark.className = 'card-footer-mark';
-    mark.textContent = '權威';
-
-    footer.append(slogan, mark);
-
-    info.append(top, middle, footer);
-    visual.append(photo, info);
-    card.append(visual);
-
-    return card;
-}
-
-/* 依照最短欄位分配名片 */
-function render(highlightFirst = false) {
-    colCount = columnsFor(window.innerWidth);
-    gallery.replaceChildren();
-
-    const cols = [];
-
-    for (let i = 0; i < colCount; i++) {
-        const col = document.createElement('div');
-        col.className = 'col';
-        gallery.append(col);
-        cols.push(col);
-    }
-
-    const allCards = [...cards, SEED];
-
-    allCards.forEach((c, i) => {
-        const target = cols.reduce((shortest, current) => {
-            return current.getBoundingClientRect().height <
-                   shortest.getBoundingClientRect().height
-                ? current
-                : shortest;
-        });
-
-        target.append(buildCard(c, highlightFirst && i === 0));
+    $("openForm").addEventListener("click", () => {
+      resetForm();
+      formDlg.showModal();
     });
 
-    document.getElementById('cardCount').textContent =
-        `${cards.length} 張名片`;
-}
+    $("closeForm").addEventListener("click", () => {
+      formDlg.close();
+    });
 
-window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
+    $("closeCrop").addEventListener("click", () => {
+      cropDlg.close();
+      formDlg.showModal();
+    });
 
-    resizeTimer = setTimeout(() => {
-        if (columnsFor(window.innerWidth) !== colCount) {
-            render();
-        }
-    }, 180);
-});
+    $("closeConfirm").addEventListener("click", () => {
+      confirmDlg.close();
+      formDlg.showModal();
+    });
 
-/* ---------- 表單操作 ---------- */
 
-document.getElementById('openForm').addEventListener('click', () => {
-    if (isUploading) return;
-    formDlg.showModal();
-});
+    function resetForm() {
+      selectedFile = null;
+      croppedDataURL = null;
+      sourceImage = null;
 
-function closeFormAndReset() {
-    if (isUploading) return;
-    resetForm();
-    formDlg.close();
-}
+      fileInput.value = "";
+      $("thumb").removeAttribute("src");
+      $("photoSelected").hidden = true;
+      $("formError").textContent = "";
+      $("uploadError").textContent = "";
 
-document.getElementById('cancelForm').addEventListener('click', closeFormAndReset);
-document.getElementById('closeForm').addEventListener('click', closeFormAndReset);
+      $("nameInput").value = "";
+      $("contactInput").value = "";
 
-/* 每次選照片前清除舊檔案，避免取消選取後沿用舊照片 */
-document.getElementById('pickBtn').addEventListener('click', () => {
-    if (isUploading) return;
+      if (sourceObjectURL) {
+        URL.revokeObjectURL(sourceObjectURL);
+        sourceObjectURL = null;
+      }
+    }
 
-    resetPhoto();
-    setError('');
 
-    fileInput.click();
-});
+    /* ------------------------------
+       選擇照片
+    ------------------------------ */
 
-fileInput.addEventListener('change', async () => {
-    const f = fileInput.files && fileInput.files[0];
+    function openFilePicker() {
+      // 每次選檔前清除舊檔，避免取消選檔後沿用舊照片
+      selectedFile = null;
+      croppedDataURL = null;
+      fileInput.value = "";
 
-    if (!f) {
-        pickedFile = null;
+      $("photoSelected").hidden = true;
+      $("thumb").removeAttribute("src");
+
+      fileInput.click();
+    }
+
+    $("pickBtn").addEventListener("click", openFilePicker);
+    $("changePhoto").addEventListener("click", openFilePicker);
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+
+      if (!file) return;
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        $("formError").textContent = "請選擇 JPG、PNG 或 WEBP 格式的照片。";
+        fileInput.value = "";
         return;
-    }
+      }
 
-    setError('');
-
-    if (!ALLOWED.includes(f.type)) {
-        resetPhoto();
-        return setError('只能選擇 JPG、PNG、WebP 或 GIF 圖片。');
-    }
-
-    if (f.size > MAX_FILE) {
-        resetPhoto();
-        return setError('照片太大，請選擇 15 MB 以內的圖片。');
-    }
-
-    try {
-        const bitmap = await createImageBitmap(f);
-        bitmap.close();
-
-        pickedFile = f;
-        revokePreview();
-        previewURL = URL.createObjectURL(f);
-
-        const img = document.createElement('img');
-        img.src = previewURL;
-        img.alt = '已選擇的照片';
-
-        thumb.className = 'thumb has';
-        thumb.replaceChildren(img);
-
-        const livePhoto = document.getElementById('livePhoto');
-        livePhoto.replaceChildren();
-        livePhoto.style.backgroundImage = `url("${previewURL}")`;
-
-    } catch {
-        resetPhoto();
-        setError('無法讀取這張照片，請重新選擇。');
-    }
-});
-
-/* ---------- 上傳前確認 ---------- */
-
-document.getElementById('nextBtn').addEventListener('click', () => {
-    const name = nameInput.value.trim();
-    const contact = contactInput.value.trim();
-
-    if (!pickedFile || !fileInput.files?.length) {
-        return setError('請先選擇一張個人照片。');
-    }
-
-    if (!name) {
-        setError('請填寫姓名。');
-        return nameInput.focus();
-    }
-
-    if (!contact) {
-        setError('請填寫聯絡方式。');
-        return contactInput.focus();
-    }
-
-    if (!previewURL) {
-        return setError('照片預覽失效，請重新選擇照片。');
-    }
-
-    document.getElementById('cPrev').src = previewURL;
-    document.getElementById('cName').textContent = name;
-    document.getElementById('cContact').textContent = contact;
-    document.getElementById('confirmErr').textContent = '';
-
-    formDlg.close();
-    confirmDlg.showModal();
-});
-
-document.getElementById('cBack').addEventListener('click', () => {
-    confirmDlg.close();
-    formDlg.showModal();
-});
-
-/* ---------- 圖片壓縮 ---------- */
-
-async function shrink(file, maxSide = 1200) {
-    const bitmap = await createImageBitmap(file);
-
-    try {
-        const scale = Math.min(
-            1,
-            maxSide / Math.max(bitmap.width, bitmap.height)
-        );
-
-        const w = Math.round(bitmap.width * scale);
-        const h = Math.round(bitmap.height * scale);
-
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('無法處理圖片');
-
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(bitmap, 0, 0, w, h);
-
-        let quality = 0.78;
-        let image = canvas.toDataURL('image/jpeg', quality);
-
-        while (image.length > 3.2 * 1024 * 1024 && quality > 0.45) {
-            quality -= 0.08;
-            image = canvas.toDataURL('image/jpeg', quality);
-        }
-
-        const base64Length = image.length - image.indexOf(',') - 1;
-        const estimatedBytes = Math.floor(base64Length * 3 / 4);
-
-        if (estimatedBytes > 2.8 * 1024 * 1024) {
-            throw new Error('照片壓縮後仍然太大，請換一張照片。');
-        }
-
-        return { image, w, h };
-
-    } finally {
-        bitmap.close();
-    }
-}
-
-/* ---------- 確認上傳 ---------- */
-
-cOk.addEventListener('click', async () => {
-    if (isUploading) return;
-
-    if (!pickedFile || !fileInput.files?.length) {
-        confirmDlg.close();
-        formDlg.showModal();
-        setError('照片已失效，請重新選擇。');
+      if (file.size > 15 * 1024 * 1024) {
+        $("formError").textContent = "照片大小不能超過 15MB。";
+        fileInput.value = "";
         return;
+      }
+
+      selectedFile = file;
+      $("formError").textContent = "";
+
+      if (sourceObjectURL) {
+        URL.revokeObjectURL(sourceObjectURL);
+      }
+
+      sourceObjectURL = URL.createObjectURL(file);
+
+      const img = new Image();
+
+      img.onload = () => {
+        sourceImage = img;
+        $("thumb").src = sourceObjectURL;
+        $("photoSelected").hidden = false;
+      };
+
+      img.onerror = () => {
+        $("formError").textContent = "照片讀取失敗，請重新選擇。";
+        selectedFile = null;
+      };
+
+      img.src = sourceObjectURL;
+    });
+
+
+    /* ------------------------------
+       開啟照片裁切工具
+    ------------------------------ */
+
+    $("cardForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      $("formError").textContent = "";
+
+      if (!selectedFile || !sourceImage) {
+        $("formError").textContent = "請先選擇一張個人照片。";
+        return;
+      }
+
+      const name = $("nameInput").value.trim();
+      const contact = $("contactInput").value.trim();
+
+      if (!name || !contact) {
+        $("formError").textContent = "請填寫姓名與聯絡方式。";
+        return;
+      }
+
+      formDlg.close();
+
+      cropDlg.showModal();
+
+      zoom = 1;
+      offsetX = 0;
+      offsetY = 0;
+
+      zoomSlider.value = 100;
+      $("zoomValue").textContent = "100%";
+
+      cropImage.src = sourceObjectURL;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          renderCrop();
+        });
+      });
+    });
+
+
+    /* ------------------------------
+       照片裁切計算
+    ------------------------------ */
+
+    function getCropDimensions() {
+      const stageWidth = cropStage.clientWidth;
+      const stageHeight = cropStage.clientHeight;
+
+      const imageWidth = sourceImage.naturalWidth;
+      const imageHeight = sourceImage.naturalHeight;
+
+      // 先以 cover 填滿裁切框，再乘上使用者縮放倍率
+      const baseScale = Math.max(
+        stageWidth / imageWidth,
+        stageHeight / imageHeight
+      );
+
+      const scale = baseScale * zoom;
+
+      return {
+        stageWidth,
+        stageHeight,
+        drawWidth: imageWidth * scale,
+        drawHeight: imageHeight * scale
+      };
     }
 
-    isUploading = true;
-    cOk.disabled = true;
-    cOk.textContent = '上傳中…';
 
-    document.getElementById('confirmErr').textContent = '';
+    function clampPosition() {
+      const d = getCropDimensions();
 
-    try {
-        const { image, w, h } = await shrink(pickedFile);
+      const minX = d.stageWidth - d.drawWidth;
+      const minY = d.stageHeight - d.drawHeight;
 
-        const res = await fetch('/api/upload', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                name: nameInput.value.trim(),
-                contact: contactInput.value.trim(),
-                image,
-                w,
-                h
-            })
+      offsetX = Math.min(0, Math.max(minX, offsetX));
+      offsetY = Math.min(0, Math.max(minY, offsetY));
+    }
+
+
+    function renderCrop() {
+      if (!sourceImage || !cropStage.clientWidth) return;
+
+      const d = getCropDimensions();
+
+      if (
+        lastStageWidth &&
+        (lastStageWidth !== d.stageWidth ||
+         lastStageHeight !== d.stageHeight)
+      ) {
+        offsetX = (d.stageWidth - d.drawWidth) / 2;
+        offsetY = (d.stageHeight - d.drawHeight) / 2;
+      }
+
+      lastStageWidth = d.stageWidth;
+      lastStageHeight = d.stageHeight;
+
+      clampPosition();
+
+      cropImage.style.width = d.drawWidth + "px";
+      cropImage.style.height = d.drawHeight + "px";
+      cropImage.style.left = offsetX + "px";
+      cropImage.style.top = offsetY + "px";
+    }
+
+
+    /* ------------------------------
+       拖曳照片
+    ------------------------------ */
+
+    cropStage.addEventListener("pointerdown", (event) => {
+      if (!sourceImage) return;
+
+      dragging = true;
+
+      pointerStartX = event.clientX;
+      pointerStartY = event.clientY;
+
+      dragStartX = offsetX;
+      dragStartY = offsetY;
+
+      cropStage.setPointerCapture(event.pointerId);
+      cropStage.classList.add("is-dragging");
+    });
+
+    cropStage.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+
+      offsetX = dragStartX + (event.clientX - pointerStartX);
+      offsetY = dragStartY + (event.clientY - pointerStartY);
+
+      renderCrop();
+    });
+
+    function stopDragging() {
+      dragging = false;
+      cropStage.classList.remove("is-dragging");
+    }
+
+    cropStage.addEventListener("pointerup", stopDragging);
+    cropStage.addEventListener("pointercancel", stopDragging);
+    cropStage.addEventListener("lostpointercapture", stopDragging);
+
+
+    /* ------------------------------
+       縮放照片
+    ------------------------------ */
+
+    zoomSlider.addEventListener("input", () => {
+      const oldDimensions = getCropDimensions();
+
+      // 保留原本畫面中央所對應的照片位置
+      const centerX = (oldDimensions.stageWidth / 2 - offsetX)
+        / oldDimensions.drawWidth;
+
+      const centerY = (oldDimensions.stageHeight / 2 - offsetY)
+        / oldDimensions.drawHeight;
+
+      zoom = Number(zoomSlider.value) / 100;
+
+      const newDimensions = getCropDimensions();
+
+      offsetX = newDimensions.stageWidth / 2
+        - centerX * newDimensions.drawWidth;
+
+      offsetY = newDimensions.stageHeight / 2
+        - centerY * newDimensions.drawHeight;
+
+      $("zoomValue").textContent = zoomSlider.value + "%";
+
+      renderCrop();
+    });
+
+
+    /* ------------------------------
+       重置照片位置
+    ------------------------------ */
+
+    $("resetCrop").addEventListener("click", () => {
+      zoom = 1;
+      zoomSlider.value = 100;
+      $("zoomValue").textContent = "100%";
+
+      const d = getCropDimensions();
+
+      offsetX = (d.stageWidth - d.drawWidth) / 2;
+      offsetY = (d.stageHeight - d.drawHeight) / 2;
+
+      renderCrop();
+    });
+
+
+    /* ------------------------------
+       產生裁切後的照片
+    ------------------------------ */
+
+    function createCroppedPhoto() {
+      const d = getCropDimensions();
+
+      const outputWidth = 800;
+      const outputHeight = Math.round(
+        outputWidth * d.stageHeight / d.stageWidth
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
+
+      const ctx = canvas.getContext("2d");
+
+      const ratioX = outputWidth / d.stageWidth;
+      const ratioY = outputHeight / d.stageHeight;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, outputWidth, outputHeight);
+
+      ctx.drawImage(
+        sourceImage,
+        offsetX * ratioX,
+        offsetY * ratioY,
+        d.drawWidth * ratioX,
+        d.drawHeight * ratioY
+      );
+
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+
+    $("cropConfirm").addEventListener("click", () => {
+  if (!sourceImage) return;
+
+    croppedDataURL = createCroppedPhoto();
+
+    croppedWidth = 800;
+    croppedHeight = Math.round(
+        croppedWidth * cropStage.clientHeight / cropStage.clientWidth
+    );
+
+      $("cPrev").src = croppedDataURL;
+      $("cName").textContent = $("nameInput").value.trim();
+      $("cContact").textContent = $("contactInput").value.trim();
+
+      cropDlg.close();
+      confirmDlg.showModal();
+    });
+
+
+    $("backToForm").addEventListener("click", () => {
+      cropDlg.close();
+      formDlg.showModal();
+    });
+
+
+    $("backToCrop").addEventListener("click", () => {
+      confirmDlg.close();
+      cropDlg.showModal();
+
+      requestAnimationFrame(renderCrop);
+    });
+
+
+    /* ------------------------------
+       確認上傳
+    ------------------------------ */
+
+    $("cOk").addEventListener("click", async () => {
+      if (!croppedDataURL) {
+        $("uploadError").textContent = "請先完成照片調整。";
+        return;
+      }
+
+      const button = $("cOk");
+      button.disabled = true;
+      button.textContent = "上傳中……";
+
+      $("uploadError").textContent = "";
+
+      try {
+        const image = croppedDataURL.split(",")[1];
+
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: $("nameInput").value.trim(),
+            contact: $("contactInput").value.trim(),
+            image,
+            w: croppedWidth,
+            h: croppedHeight
+          })
         });
 
-        const data = await res.json().catch(() => ({}));
+        const data = await response.json();
 
-        if (!res.ok) {
-            throw new Error(data.error || '上傳失敗，請稍後再試。');
+        if (!response.ok) {
+          throw new Error(data.error || "上傳失敗，請稍後再試。");
         }
 
-        cards = [
-            data,
-            ...cards.filter(c => c.url !== data.url)
-        ];
+        cards.unshift(data);
+        renderGallery();
 
         confirmDlg.close();
+        formDlg.close();
+
         resetForm();
-        render(true);
 
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
+        alert("名片已成功上傳！");
 
-    } catch (err) {
-        document.getElementById('confirmErr').textContent =
-            '上傳失敗：' + (err.message || '請稍後再試。');
+      } catch (error) {
+        $("uploadError").textContent =
+          error.message || "上傳失敗，請稍後再試。";
+      } finally {
+        button.disabled = false;
+        button.textContent = "確認上傳";
+      }
+    });
 
-    } finally {
-        isUploading = false;
-        cOk.disabled = false;
-        cOk.textContent = '確定上傳';
+
+    /* ------------------------------
+       名片牆
+    ------------------------------ */
+
+    function createCard(item) {
+      const card = document.createElement("article");
+      card.className = "business-card";
+
+      const photoBox = document.createElement("div");
+      photoBox.className = "business-card-photo";
+
+      const img = document.createElement("img");
+      img.src = item.url;
+      img.alt = item.name || "房仲照片";
+      img.loading = "lazy";
+
+      photoBox.appendChild(img);
+
+      const info = document.createElement("div");
+      info.className = "business-card-info";
+
+      const brand = document.createElement("span");
+      brand.className = "business-card-brand";
+      brand.textContent = "權威不動產";
+
+      const job = document.createElement("span");
+      job.className = "business-card-job";
+      job.textContent = "PROPERTY AGENT";
+
+      const name = document.createElement("strong");
+      name.className = "business-card-name";
+      name.textContent = item.name || "";
+
+      const contact = document.createElement("span");
+      contact.className = "business-card-contact";
+      contact.textContent = item.contact || "";
+
+      const bottom = document.createElement("span");
+      bottom.className = "business-card-bottom";
+      bottom.textContent = "REAL ESTATE PROFESSIONAL";
+
+      info.append(brand, job, name, contact, bottom);
+      card.append(photoBox, info);
+
+      return card;
     }
-});
 
-/* ---------- 載入名片 ---------- */
 
-async function loadCards() {
-    loadingMessage.textContent = '正在載入名片……';
+    function renderGallery() {
+      gallery.replaceChildren();
 
-    try {
-        const res = await fetch('/api/photos', {
-            cache: 'no-store'
+      $("cardCount").textContent = cards.length;
+
+      if (!cards.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-message";
+        empty.textContent = "目前還沒有名片，成為第一位報到的房仲吧！";
+        gallery.appendChild(empty);
+        return;
+      }
+
+      cards.forEach((item) => {
+        gallery.appendChild(createCard(item));
+      });
+    }
+
+
+    async function loadCards() {
+      try {
+        const response = await fetch("/api/photos", {
+          cache: "no-store"
         });
 
-        if (!res.ok) {
-            throw new Error('無法讀取名片');
+        if (!response.ok) {
+          throw new Error("讀取名片失敗");
         }
 
-        const data = await res.json();
+        const data = await response.json();
 
-        if (!Array.isArray(data)) {
-            throw new Error('名片資料格式錯誤');
-        }
-
-        cards = data.filter(c => c && c.url && c.name);
+        cards = Array.isArray(data)
+          ? data
+          : (data.cards || []);
 
         cards.sort((a, b) => {
-            return new Date(b.time || 0) - new Date(a.time || 0);
+          return new Date(b.time || b.uploadedAt || 0)
+            - new Date(a.time || a.uploadedAt || 0);
         });
 
-        loadingMessage.textContent = cards.length
-            ? ''
-            : '目前還沒有名片，成為第一位權威房仲吧！';
+        renderGallery();
 
-    } catch (err) {
-        console.error('載入名片牆失敗', err);
-        loadingMessage.textContent = '名片載入失敗，請重新整理頁面。';
+      } catch (error) {
+        gallery.innerHTML = "";
+        const message = document.createElement("div");
+        message.className = "empty-message";
+        message.textContent = "暫時無法載入名片，請重新整理頁面。";
+        gallery.appendChild(message);
+      }
     }
 
-    render();
-}
 
-loadCards();
+    window.addEventListener("resize", () => {
+      if (cropDlg.open && sourceImage) {
+        renderCrop();
+      }
+    });
 
-window.addEventListener('pagehide', () => {
-    revokePreview();
-});
-</script>
+
+    loadCards();
+  </script>
 </body>
 </html>
