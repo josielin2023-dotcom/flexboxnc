@@ -564,37 +564,38 @@
        產生裁切後的照片
     ------------------------------ */
 
-    function createCroppedPhoto() {
-      const d = getCropDimensions();
+   function createCroppedPhoto() {
+  const d = getCropDimensions();
 
-      const outputWidth = 800;
-      const outputHeight = Math.round(
-        outputWidth * d.stageHeight / d.stageWidth
-      );
+  const outputWidth = 800;
+  const outputHeight = Math.round(
+    outputWidth * d.stageHeight / d.stageWidth
+  );
 
-      const canvas = document.createElement("canvas");
-      canvas.width = outputWidth;
-      canvas.height = outputHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = outputWidth;
+  canvas.height = outputHeight;
 
-      const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d");
 
-      const ratioX = outputWidth / d.stageWidth;
-      const ratioY = outputHeight / d.stageHeight;
+  const ratioX = outputWidth / d.stageWidth;
+  const ratioY = outputHeight / d.stageHeight;
 
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, outputWidth, outputHeight);
+  // JPEG 不支援透明背景，先填白色
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, outputWidth, outputHeight);
 
-      ctx.drawImage(
-        sourceImage,
-        offsetX * ratioX,
-        offsetY * ratioY,
-        d.drawWidth * ratioX,
-        d.drawHeight * ratioY
-      );
+  ctx.drawImage(
+    sourceImage,
+    offsetX * ratioX,
+    offsetY * ratioY,
+    d.drawWidth * ratioX,
+    d.drawHeight * ratioY
+  );
 
-      return canvas.toDataURL("image/jpeg", 0.88);
-    }
-
+  // 明確輸出 JPEG 格式
+  return canvas.toDataURL("image/jpeg", 0.88);
+}
 
     $("cropConfirm").addEventListener("click", () => {
   if (!sourceImage) return;
@@ -646,7 +647,11 @@
       $("uploadError").textContent = "";
 
       try {
-        const image = croppedDataURL.split(",")[1];
+        if (!croppedDataURL.startsWith("data:image/jpeg;base64,")) {
+  throw new Error("照片格式轉換失敗，請重新調整照片。");
+}
+
+const image = croppedDataURL.split(",")[1];
 
         const response = await fetch("/api/upload", {
           method: "POST",
