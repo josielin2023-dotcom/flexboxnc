@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap');
 
 :root {
-  --brand: #98252d;
-  --brand-dark: #701820;
-  --brand-light: #bd454b;
+  --brand: #04ae29;
+  --brand-dark: #08a41d;
+  --brand-light: #45bd4d;
   --ink: #282323;
   --muted: #827b78;
   --paper: #faf8f5;
@@ -64,7 +64,7 @@ button:disabled {
   overflow: hidden;
   border-radius: 18px;
   background:
-    linear-gradient(120deg, rgba(83, 16, 23, 0.96), rgba(152, 37, 45, 0.91)),
+    linear-gradient(120deg, rgba(16, 83, 29, 0.96), rgba(37, 152, 60, 0.91)),
     url("../images/11.jpg") center / cover;
   color: white;
   text-align: center;
@@ -538,7 +538,7 @@ button:disabled {
 .form-error {
   min-height: 18px;
   margin: 10px 0;
-  color: #bd3030;
+  color: #bd6b30;
   font-size: 12px;
   line-height: 1.5;
 }
