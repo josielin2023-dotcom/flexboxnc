@@ -2,16 +2,20 @@ const { name, contact, image, w, h } = req.body;
 
 if (
   typeof image !== "string" ||
-  !/^[A-Za-z0-9+/]+={0,2}$/.test(image)
+  !image.startsWith("data:image/jpeg;base64,")
 ) {
   return res.status(400).json({
     error: "只能上傳有效的 JPEG 圖片"
   });
 }
 
-const buffer = Buffer.from(image, "base64");
+const base64 = image.replace(
+  /^data:image\/jpeg;base64,/,
+  ""
+);
 
-// 確認 JPEG 檔案標頭
+const buffer = Buffer.from(base64, "base64");
+
 if (
   buffer.length < 3 ||
   buffer[0] !== 0xFF ||

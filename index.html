@@ -659,12 +659,12 @@ const image = croppedDataURL.split(",")[1];
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            name: $("nameInput").value.trim(),
-            contact: $("contactInput").value.trim(),
-            image,
-            w: croppedWidth,
-            h: croppedHeight
-          })
+          name: $("nameInput").value.trim(),
+          contact: $("contactInput").value.trim(),
+          image: croppedDataURL,
+          w: 800,
+          h: outputHeight
+        })
         });
 
         const data = await response.json();
