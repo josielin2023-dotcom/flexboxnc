@@ -29,7 +29,7 @@ body {
     linear-gradient(rgba(250, 248, 245, 0.92), rgba(250, 248, 245, 0.96)),
     url("../images/11.jpg") center / cover fixed;
   color: var(--ink);
-  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; 
 }
 
 button,
