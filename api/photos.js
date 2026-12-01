@@ -1,59 +1,98 @@
+
 import { list } from '@vercel/blob';
 
-/* 舊資料：檔名 "memories/1730000000000-夕陽.jpg" → 說明文字 "夕陽" */
 function captionFrom(pathname) {
-  return pathname
-    .replace(/^memories\//, '')
-    .replace(/^\d+-/, '')
-    .replace(/\.[^.]+$/, '');
+    return pathname
+        .replace(/^memories\//, '')
+        .replace(/^\d+-/, '')
+        .replace(/\.[^.]+$/, '');
+}
+
+async function listAll(prefix) {
+    let cursor;
+    const results = [];
+
+    do {
+        const result = await list({
+            prefix,
+            limit: 1000,
+            ...(cursor ? { cursor } : {})
+        });
+
+        results.push(...result.blobs);
+        cursor = result.hasMore ? result.cursor : undefined;
+
+    } while (cursor);
+
+    return results;
 }
 
 export default async function handler(req, res) {
-  try {
-    const [cardList, legacyList] = await Promise.all([
-      list({ prefix: 'cards/', limit: 1000 }),
-      list({ prefix: 'memories/', limit: 1000 }),
-    ]);
+    if (req.method !== 'GET') {
+        return res.status(405).json({
+            error: 'Method not allowed'
+        });
+    }
 
-    // 新版名片：讀每張的 JSON
-    const cards = (
-      await Promise.all(
-        cardList.blobs.map(async (b) => {
-          try {
-            const r = await fetch(b.url, { cache: 'no-store' });
-            if (!r.ok) return null;
-            const c = await r.json();
-            return {
-              name: c.name,
-              contact: c.contact,
-              url: c.url,
-              w: c.w,
-              h: c.h,
-              time: c.time || b.uploadedAt,
-            };
-          } catch {
-            return null;
-          }
-        })
-      )
-    ).filter(Boolean);
+    try {
+        const [cardBlobs, legacyBlobs] = await Promise.all([
+            listAll('cards/'),
+            listAll('memories/')
+        ]);
 
-    // 舊版照片：沒有聯絡方式，照原樣顯示
-    const legacy = legacyList.blobs.map((b) => ({
-      name: captionFrom(b.pathname),
-      contact: '',
-      url: b.url,
-      time: b.uploadedAt,
-    }));
+        const cards = (
+            await Promise.all(
+                cardBlobs.map(async blob => {
+                    try {
+                        const response = await fetch(blob.url, {
+                            cache: 'no-store'
+                        });
 
-    // 由新到舊
-    const all = [...cards, ...legacy].sort(
-      (a, b) => new Date(b.time) - new Date(a.time)
-    );
+                        if (!response.ok) return null;
 
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json(all);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+                        const card = await response.json();
+
+                        if (!card.url || !card.name) return null;
+
+                        return {
+                            name: card.name,
+                            contact: card.contact || '',
+                            url: card.url,
+                            w: card.w || 0,
+                            h: card.h || 0,
+                            time: card.time || blob.uploadedAt
+                        };
+
+                    } catch {
+                        return null;
+                    }
+                })
+            )
+        ).filter(Boolean);
+
+        // 舊版照片資料相容
+        const legacy = legacyBlobs.map(blob => ({
+            name: captionFrom(blob.pathname),
+            contact: '',
+            url: blob.url,
+            time: blob.uploadedAt
+        }));
+
+        const all = [...cards, ...legacy].sort(
+            (a, b) =>
+                new Date(b.time || 0) -
+                new Date(a.time || 0)
+        );
+
+        res.setHeader('Cache-Control', 'no-store');
+
+        return res.status(200).json(all);
+
+    } catch (err) {
+        console.error('讀取名片資料失敗');
+
+        return res.status(500).json({
+            error: '無法讀取名片資料'
+        });
+    }
 }
